@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CREW: Campus Resource Efficiency Watch | Hackathon Project</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #141417;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 36px 20px 64px; }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    h1 { margin: 14px 0 8px; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; }
+    p.lead { margin: 0 0 24px; color: var(--muted); max-width: 760px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .btn {
+      display: inline-block;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+    }
+    .btn.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .val { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .chip.active { color: var(--text); border-color: var(--accent); }
+    .slider-wrap { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+    input[type="range"] { accent-color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill.ineff { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .pill.ok { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; }
+    pre {
+      margin: 10px 0 0;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13px;
+      color: #d4d4d8;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <span class="tag">Hackathon Project · Static Showcase</span>
+    <h1>CREW: Campus Resource Efficiency Watch</h1>
+    <p class="lead">
+      Operational telemetry and decarbonization simulator across 14 campus blocks (300,000+ telemetry rows across electricity, water, and solid waste), backed by a unified RandomForest baseline (R2 = 0.9984) and BESCOM/BWSSB/BBMP tariffs.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/poorvith-mp/crew">View GitHub Repository</a>
+      <a class="btn" href="#local-run">Run Full Streamlit App Locally</a>
+    </div>
+
+    <section class="grid" aria-label="Campus Aggregates">
+      <div class="card">
+        <div class="label">Hourly Campus Spend (Selection)</div>
+        <div class="val" id="hourlySpend">Rs 0</div>
+        <div class="sub">Tariffs: Rs 8.50/kWh · Rs 0.15/L · Rs 12/kg</div>
+      </div>
+      <div class="card">
+        <div class="label">Projected Monthly Savings</div>
+        <div class="val" id="monthlySavings" style="color: var(--accent);">Rs 0</div>
+        <div class="sub">At <span id="pctLabel">20</span>% inefficiency curtailment</div>
+      </div>
+      <div class="card">
+        <div class="label">Annual Carbon Abatement</div>
+        <div class="val" id="annualCo2">0 tCO2e</div>
+        <div class="sub">CEA India grid factor: 0.82 kg CO2e/kWh</div>
+      </div>
+      <div class="card">
+        <div class="label">Flagged Facilities</div>
+        <div class="val" id="flaggedCount">0 / 14</div>
+        <div class="sub">Known inefficient blocks in dataset</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="controls">
+        <div class="filters" role="group" aria-label="Facility Category Filter">
+          <button class="chip active" data-cat="all">All (14)</button>
+          <button class="chip" data-cat="college">Academic Blocks (9)</button>
+          <button class="chip" data-cat="hostel">Hostels (4)</button>
+          <button class="chip" data-cat="canteen">Canteen (1)</button>
+          <button class="chip" data-cat="flagged">Inefficient Only (6)</button>
+        </div>
+        <label class="slider-wrap">
+          <span>Target Reduction: <strong id="sliderVal">20%</strong></span>
+          <input id="reductionSlider" type="range" min="5" max="45" step="5" value="20" />
+        </label>
+      </div>
+    </section>
+
+    <section class="panel" style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Facility ID</th>
+            <th>Campus Block</th>
+            <th>Avg Energy (kWh/hr)</th>
+            <th>Avg Water (L/hr)</th>
+            <th>Avg Waste (kg/hr)</th>
+            <th>Hourly Cost</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="local-run">
+      <div class="label">Full Interactive ML Dashboard</div>
+      <p style="margin: 8px 0 6px; color: var(--muted); font-size: 14px;">
+        Because CREW runs live scikit-learn RandomForest inference and Streamlit heatmaps, launch the complete dashboard locally with Python 3.15+ and <code>uv</code>:
+      </p>
+      <pre>git clone https://github.com/poorvith-mp/crew.git
+cd crew
+uv sync
+uv run streamlit run src/crew/app.py</pre>
+    </section>
+  </main>
+
+  <script>
+    const FACILITIES = [
+      { id: "PU-CANTEEN", name: "Central Food Court & Canteen", cat: "canteen", energy: 62.67, water: 1409.52, waste: 168.38, flagged: true },
+      { id: "PU-HOSTEL-BM", name: "Boys Hostel (Main Block)", cat: "hostel", energy: 114.27, water: 5687.83, waste: 29.03, flagged: true },
+      { id: "PU-HOSTEL-BW", name: "Boys Hostel (West Block)", cat: "hostel", energy: 69.55, water: 2107.25, waste: 17.40, flagged: false },
+      { id: "PU-HOSTEL-GM", name: "Girls Hostel (Main Block)", cat: "hostel", energy: 145.67, water: 2980.51, waste: 24.83, flagged: true },
+      { id: "PU-HOSTEL-GW", name: "Girls Hostel (West Block)", cat: "hostel", energy: 63.88, water: 1897.78, waste: 15.39, flagged: false },
+      { id: "PU-SOC", name: "School of Commerce (SOC)", cat: "college", energy: 77.13, water: 436.71, waste: 7.14, flagged: false },
+      { id: "PU-SOCSE", name: "School of Computer Science & Engineering (SOCSE)", cat: "college", energy: 389.53, water: 611.83, waste: 11.96, flagged: true },
+      { id: "PU-SOD", name: "School of Design (SOD)", cat: "college", energy: 87.73, water: 278.07, waste: 13.58, flagged: false },
+      { id: "PU-SOE", name: "School of Engineering (SOE)", cat: "college", energy: 235.38, water: 920.71, waste: 14.02, flagged: true },
+      { id: "PU-SOIS", name: "School of Information Science (SOIS)", cat: "college", energy: 151.96, water: 374.88, waste: 7.15, flagged: false },
+      { id: "PU-SOL", name: "School of Law (SOL)", cat: "college", energy: 64.51, water: 395.14, waste: 6.11, flagged: false },
+      { id: "PU-SOLAS", name: "School of Liberal Arts & Sciences (SOLAS)", cat: "college", energy: 75.04, water: 431.22, waste: 7.10, flagged: false },
+      { id: "PU-SOM", name: "School of Management (SOM)", cat: "college", energy: 106.20, water: 617.95, waste: 9.25, flagged: false },
+      { id: "PU-SOMS", name: "School of Media Studies (SOMS)", cat: "college", energy: 110.73, water: 177.61, waste: 4.54, flagged: true }
+    ];
+
+    let activeFilter = "all";
+    const slider = document.getElementById("reductionSlider");
+
+    function formatInr(val) {
+      return "Rs " + Math.round(val).toLocaleString("en-IN");
+    }
+
+    function render() {
+      const pct = Number(slider.value) / 100;
+      document.getElementById("sliderVal").textContent = slider.value + "%";
+      document.getElementById("pctLabel").textContent = slider.value;
+
+      const list = FACILITIES.filter(f => {
+        if (activeFilter === "all") return true;
+        if (activeFilter === "flagged") return f.flagged;
+        return f.cat === activeFilter;
+      });
+
+      let totalHourlyCost = 0;
+      let totalHourlyEnergy = 0;
+      let flagged = 0;
+
+      const tbody = document.getElementById("rows");
+      tbody.innerHTML = "";
+
+      for (const f of list) {
+        const hourlyCost = f.energy * 8.5 + f.water * 0.15 + f.waste * 12.0;
+        totalHourlyCost += hourlyCost;
+        totalHourlyEnergy += f.energy;
+        if (f.flagged) flagged++;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><code>${f.id}</code></td>
+          <td>${f.name}</td>
+          <td>${f.energy.toFixed(1)}</td>
+          <td>${f.water.toFixed(0)}</td>
+          <td>${f.waste.toFixed(1)}</td>
+          <td>${formatInr(hourlyCost)}</td>
+          <td><span class="pill ${f.flagged ? "ineff" : "ok"}">${f.flagged ? "Inefficient" : "Baseline"}</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById("hourlySpend").textContent = formatInr(totalHourlyCost);
+      document.getElementById("monthlySavings").textContent = formatInr(totalHourlyCost * pct * 24 * 30);
+      const tonsCo2 = (totalHourlyEnergy * pct * 24 * 365 * 0.82) / 1000;
+      document.getElementById("annualCo2").textContent = tonsCo2.toFixed(1) + " tCO2e";
+      document.getElementById("flaggedCount").textContent = `${flagged} / ${list.length}`;
+    }
+
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.cat;
+        render();
+      });
+    });
+
+    slider.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>

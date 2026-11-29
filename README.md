@@ -1,5 +1,11 @@
 # CREW: Campus Resource Efficiency Watch
 
+> **Hackathon Project:** Campus Resource Efficiency Watch (CREW) prototype for multi-domain utility telemetry, RandomForest anomaly baselines, and rupee-quantified decarbonization.
+
+Live Interactive Showcase (GitHub Pages): https://poorvith-mp.github.io/crew/  
+Repository: https://github.com/poorvith-mp/crew  
+*(Note: GitHub Pages hosts the static interactive campus simulator; run the full scikit-learn + Streamlit app locally with `uv run streamlit run src/crew/app.py`.)*
+
 Campus Resource Efficiency Watch (CREW) is an operational intelligence and decarbonization engine designed for university campuses. It continuously monitors multi-domain utility telemetry across Electricity, Water, and Solid Waste, identifies operational anomalies using machine learning baselines, and produces prioritized, rupee-quantified engineering interventions with carbon abatement metrics.
 
 ---
